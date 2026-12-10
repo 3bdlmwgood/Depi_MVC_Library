@@ -1,0 +1,14 @@
+﻿@{
+    ViewData["Title"] = "Page Not Found";
+}
+
+<div class="error-page text-center">
+    <div class="error-page__image-wrapper">
+        <img class="error-page__image"
+             src="~/images/http-error-404-not-found.png"
+             alt="Illustration for a page not found"
+             loading="lazy" />
+    </div>
+    <p>The page you are looking for does not exist or may have moved.</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Return Home</a>
+</div>

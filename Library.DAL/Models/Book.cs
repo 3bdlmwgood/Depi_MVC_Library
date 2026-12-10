@@ -4,7 +4,7 @@ namespace Library.DAL.Models;
 
 public class Book : BaseEntity
 {
-    [Required]
+    [Required(ErrorMessage = "Title is Required!")]
     [MaxLength(200)]
     public string Title { get; set; } = null!;
 

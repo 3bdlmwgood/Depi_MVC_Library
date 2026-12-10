@@ -6,35 +6,30 @@ namespace Library.PL.Controllers;
 
 public class BooksController : Controller
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private const int PageSize = 10;
+    private readonly IBookService _bookService;
 
-    public BooksController(IUnitOfWork unitOfWork)
+    public BooksController(IBookService bookService)
     {
-        _unitOfWork = unitOfWork;
+        _bookService = bookService;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int pageIndex = 1)
     {
-        var books = await _unitOfWork.Books.GetAllAsync();
+        var result = await _bookService.GetAllAsync(pageIndex, PageSize);
 
-        return View(books);
-    }
+        if (!result.Succeeded || result.Data is null)
+            return Problem(result.Error);
 
-    public async Task<IActionResult> Details(int id)
-    {
-        var book = await _unitOfWork.Books.GetByIdAsync(id);
-
-        if (book == null)
-            return NotFound();
-
-        return View(book);
+        return View(result.Data);
     }
 
     [HttpGet]
-    public IActionResult Create()
-    {
-        return View();
-    }
+    public Task<IActionResult> Details(int? id)
+        => BookHandlerAsync(id, nameof(Details));
+
+    [HttpGet]
+    public IActionResult Create() => View();
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -43,39 +38,21 @@ public class BooksController : Controller
         if (!ModelState.IsValid)
             return View(book);
 
-        var existingBook =
-            await _unitOfWork.Books.GetBookByISBNAsync(book.ISBN);
+        var result = await _bookService.CreateAsync(book);
 
-        if (existingBook != null)
+        if (!result.Succeeded)
         {
-            ModelState.AddModelError(
-                nameof(book.ISBN),
-                "This ISBN already exists.");
-
+            ModelState.AddModelError(string.Empty, result.Error!);
             return View(book);
         }
 
-        book.CreatedAt = DateTime.UtcNow;
-
-        await _unitOfWork.Books.AddAsync(book);
-
-        await _unitOfWork.SaveChangesAsync();
-
         TempData["Success"] = "Book created successfully.";
-
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
-    public async Task<IActionResult> Edit(int id)
-    {
-        var book = await _unitOfWork.Books.GetByIdAsync(id);
-
-        if (book == null)
-            return NotFound();
-
-        return View(book);
-    }
+    public Task<IActionResult> Edit(int? id)
+        => BookHandlerAsync(id, nameof(Edit));
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -87,66 +64,46 @@ public class BooksController : Controller
         if (!ModelState.IsValid)
             return View(book);
 
-        var existingBook =
-            await _unitOfWork.Books.GetByIdAsync(id);
+        var result = await _bookService.UpdateAsync(book);
 
-        if (existingBook == null)
-            return NotFound();
-
-        var duplicateISBN =
-            await _unitOfWork.Books.GetBookByISBNAsync(book.ISBN);
-
-        if (duplicateISBN != null && duplicateISBN.Id != id)
+        if (!result.Succeeded)
         {
-            ModelState.AddModelError(
-                nameof(book.ISBN),
-                "This ISBN already exists.");
-
+            ModelState.AddModelError(string.Empty, result.Error!);
             return View(book);
         }
 
-        existingBook.Title = book.Title;
-        existingBook.Author = book.Author;
-        existingBook.ISBN = book.ISBN;
-        existingBook.Price = book.Price;
-        existingBook.Quantity = book.Quantity;
-        existingBook.Publisher = book.Publisher;
-
-        _unitOfWork.Books.Update(existingBook);
-
-        await _unitOfWork.SaveChangesAsync();
-
         TempData["Success"] = "Book updated successfully.";
-
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
-    public async Task<IActionResult> Delete(int id)
-    {
-        var book = await _unitOfWork.Books.GetByIdAsync(id);
-
-        if (book == null)
-            return NotFound();
-
-        return View(book);
-    }
+    public Task<IActionResult> Delete(int? id)
+        => BookHandlerAsync(id, nameof(Delete));
 
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var book = await _unitOfWork.Books.GetByIdAsync(id);
+        var result = await _bookService.DeleteAsync(id);
 
-        if (book == null)
+        if (!result.Succeeded)
             return NotFound();
 
-        _unitOfWork.Books.Delete(book);
-
-        await _unitOfWork.SaveChangesAsync();
-
         TempData["Success"] = "Book deleted successfully.";
-
         return RedirectToAction(nameof(Index));
+    }
+
+    // Shared handler for Details / Edit / Delete (GET)
+    private async Task<IActionResult> BookHandlerAsync(int? id, string viewName)
+    {
+        if (!id.HasValue)
+            return BadRequest();
+
+        var result = await _bookService.GetByIdAsync(id.Value);
+
+        if (!result.Succeeded || result.Data is null)
+            return NotFound();
+
+        return View(viewName, result.Data);
     }
 }
