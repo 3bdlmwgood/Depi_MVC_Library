@@ -19,4 +19,15 @@ public class BookRepository
             .FirstOrDefaultAsync(b =>
                 b.ISBN == isbn && !b.IsDeleted);
     }
+
+    public async Task<IEnumerable<Book>> SearchAsync(string searchValue)
+    {
+        var value = searchValue.Trim();
+
+        return await _dbSet
+            .AsNoTracking()
+            .Where(b => !b.IsDeleted &&
+                       (b.Title.Contains(value) || b.Author.Contains(value)))
+            .ToListAsync();
+    }
 }

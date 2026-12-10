@@ -11,9 +11,12 @@ public class BookService : IBookService
     public BookService(IUnitOfWork unitOfWork)
         => _unitOfWork = unitOfWork;
 
-    public async Task<Result<PaginatedList<Book>>> GetAllAsync(int pageIndex, int pageSize)
+    public async Task<Result<PaginatedList<Book>>> GetAllAsync(string? searchValue, int pageIndex, int pageSize)
     {
-        var books = await _unitOfWork.Books.GetAllAsync();
+        var books = string.IsNullOrWhiteSpace(searchValue)
+            ? await _unitOfWork.Books.GetAllAsync()
+            : await _unitOfWork.Books.SearchAsync(searchValue);
+
         var paginatedList = PaginatedList<Book>.Create(books, pageIndex, pageSize);
 
         return Result<PaginatedList<Book>>.Success(paginatedList);

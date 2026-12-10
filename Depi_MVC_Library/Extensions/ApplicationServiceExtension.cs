@@ -5,6 +5,7 @@ using Library.DAL.Data;
 using Library.DAL.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection;
 
 namespace Library.PL.Extensions;
 
@@ -27,6 +28,9 @@ public static class ApplicationServiceExtension
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddScoped<IBookService, BookService>();
+
+        services.AddAutoMapper(config =>
+            config.AddMaps(Assembly.GetEntryAssembly()));
 
         return services;
     }

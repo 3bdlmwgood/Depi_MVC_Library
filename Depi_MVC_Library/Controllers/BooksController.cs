@@ -3,24 +3,29 @@ using Library.DAL.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Library.PL.Controllers;
+using AutoMapper;
 
 public class BooksController : Controller
 {
     private const int PageSize = 10;
     private readonly IBookService _bookService;
 
-    public BooksController(IBookService bookService)
+    private readonly IMapper _mapper;
+
+    public BooksController(IBookService bookService, IMapper mapper)
     {
         _bookService = bookService;
+        _mapper = mapper;
     }
 
-    public async Task<IActionResult> Index(int pageIndex = 1)
+    public async Task<IActionResult> Index(string? searchValue, int pageIndex = 1)
     {
-        var result = await _bookService.GetAllAsync(pageIndex, PageSize);
+        var result = await _bookService.GetAllAsync(searchValue, pageIndex, PageSize);
 
         if (!result.Succeeded || result.Data is null)
             return Problem(result.Error);
 
+        ViewData["SearchValue"] = searchValue;
         return View(result.Data);
     }
 
