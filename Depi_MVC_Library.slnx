@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="Depi_MVC_Library/Depi_MVC_Library.csproj" />
+  <Project Path="BLL/Library.BLL.csproj" />
+  <Project Path="Depi_MVC_Library/Library.PL.csproj" />
+  <Project Path="Library.DAL/Library.DAL.csproj" />
 </Solution>

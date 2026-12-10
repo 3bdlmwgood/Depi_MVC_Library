@@ -1,0 +1,34 @@
+﻿@model Library.DAL.Models.Book
+
+@{
+    ViewData["Title"] = "Delete Book";
+}
+
+<div class="container mt-4">
+
+    <h2>Delete Book</h2>
+
+    <div class="alert alert-warning">
+        Are you sure you want to delete this book?
+    </div>
+
+    <h4>@Model.Title</h4>
+
+    <p>Author: @Model.Author</p>
+    <p>ISBN: @Model.ISBN</p>
+
+    <form asp-action="Delete" method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <button type="submit" class="btn btn-danger">
+            Confirm Delete
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
