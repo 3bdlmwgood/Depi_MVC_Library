@@ -27,4 +27,7 @@ public class BookViewModel
 
     [MaxLength(100)]
     public string? Publisher { get; set; }
+
+    public IFormFile? Image { get; set; }
+    public string? ImageName { get; set; }
 }
