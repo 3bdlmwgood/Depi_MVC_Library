@@ -1,5 +1,6 @@
 ﻿using Library.BLL.Implemenations;
 using Library.BLL.Interfaces;
+using Library.BLL.Services;
 using Library.DAL.Data;
 using Library.DAL.Models;
 using Microsoft.AspNetCore.Identity;
@@ -24,6 +25,8 @@ public static class ApplicationServiceExtension
         services.AddScoped<IBookRepository, BookRepository>();
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        services.AddScoped<IBookService, BookService>();
 
         return services;
     }
